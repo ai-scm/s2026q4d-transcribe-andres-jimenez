@@ -10,7 +10,7 @@ class TranscriptionConfig:
     # Whisper
     model_name: str = "small"
     language: str = "es"
-    device: str = "cuda"
+    device: str = "cpu"
     fp16: bool = True
 
     # Audio
