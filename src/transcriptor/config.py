@@ -1,52 +1,43 @@
 """Manages the transcriptions configurations"""
+import os
 
 from dataclasses import dataclass
-from pathlib import Path
+from dotenv import load_dotenv
+
+
+load_dotenv()
+
+
+def get_bool(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+
+    if value is None:
+        return default
+
+    return value.lower() in ("true", "1", "yes", "on")
 
 
 @dataclass
 class TranscriptionConfig:
 
-    # Whisper
-    model_name: str = "small"
-    language: str = "es"
-    device: str = "cpu"
-    fp16: bool = True
+    model_name: str = os.getenv("WHISPER_MODEL", "small")
+    language: str = os.getenv("WHISPER_LANGUAGE", "es")
 
-    # Audio
-    sample_rate: int = 16000
-    channels: int = 1
+    device: str = os.getenv("WHISPER_DEVICE", "cpu")
+    fp16: bool = get_bool("WHISPER_FP16", False)
 
-    # Segmentación
-    min_chunk_duration: float = 30.0
-    target_chunk_duration: float = 60.0
+    sample_rate: int = int(os.getenv("AUDIO_SAMPLE_RATE", "16000"))
+    channels: int = int(os.getenv("AUDIO_CHANNELS", "1"))
 
-    # Detección de silencios
-    silence_threshold_db: int = -35
-    silence_min_duration: float = 0.7
+    min_chunk: int = int(os.getenv("CHUNK_MIN_DURATION", "30"))
+    target_chunk: int = int(os.getenv("CHUNK_TARGET_DURATION", "60"))
 
-    # Whisper
-    condition_on_previous_text: bool = False
+    silence_threshold: int = int(os.getenv("SILENCE_THRESHOLD", "-35"))
+    silence_duration: float = float(os.getenv("SILENCE_DURATION", "0.7"))
 
-    # Temporales
-    temp_directory: Path = Path("/tmp/transcriptor")
+    condition_on_previous_text: bool = get_bool(
+        "CONDITION_ON_PREVIOUS_TEXT",
+        False
+    )
 
-    def __post_init__(self):
-
-        if self.min_chunk_duration <= 0:
-            raise ValueError("La duración mínima debe ser positiva.")
-
-        if self.target_chunk_duration < self.min_chunk_duration:
-            raise ValueError(
-                "La duración objetivo debe ser mayor o igual "
-                "a la duración mínima."
-            )
-
-        if self.sample_rate <= 0:
-            raise ValueError("La frecuencia de muestreo debe ser positiva.")
-
-        if self.channels != 1:
-            raise ValueError("Actualmente solo se admite audio mono.")
-
-        if self.device not in ("cuda", "cpu"):
-            raise ValueError("Dispositivo no soportado.")
+    temp_dir: str = os.getenv("TEMP_DIR", "/tmp/transcriptor")

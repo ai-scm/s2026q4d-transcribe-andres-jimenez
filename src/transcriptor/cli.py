@@ -5,6 +5,8 @@ import sys
 
 from pathlib import Path
 
+from dataclasses import replace
+
 from transcriptor.config import TranscriptionConfig
 
 from transcriptor.infrastructure.ffmpeg_processor import (
@@ -43,48 +45,48 @@ def parse_arguments():
 
     parser.add_argument(
         "--model",
-        default="small",
+        default=None,
         help="Modelo Whisper. Predeterminado: small."
     )
 
     parser.add_argument(
         "--language",
-        default="es",
+        default=None,
         help="Idioma de transcripción. Predeterminado: es."
     )
 
     parser.add_argument(
         "--device",
         choices=["cuda", "cpu"],
-        default="cpu",
+        default=None,
         help="Dispositivo de procesamiento."
     )
 
     parser.add_argument(
         "--min-chunk",
         type=float,
-        default=30.0,
+        default=None,
         help="Duración mínima de los bloques."
     )
 
     parser.add_argument(
         "--target-chunk",
         type=float,
-        default=60.0,
+        default=None,
         help="Duración objetivo de los bloques."
     )
 
     parser.add_argument(
         "--silence-db",
         type=int,
-        default=-35,
+        default=None,
         help="Umbral de detección de silencio."
     )
 
     parser.add_argument(
         "--silence-duration",
         type=float,
-        default=0.7,
+        default=None,
         help="Duración mínima del silencio."
     )
 
@@ -137,17 +139,13 @@ def main():
 
     try:
 
-        config = TranscriptionConfig(
-            model_name=args.model,
-            language=args.language,
-            device=args.device,
-            fp16=args.device == "cuda",
+        config = TranscriptionConfig()
 
-            min_chunk_duration=args.min_chunk,
-            target_chunk_duration=args.target_chunk,
-
-            silence_threshold_db=args.silence_db,
-            silence_min_duration=args.silence_duration
+        config = replace(
+            config,
+            model_name=args.model if args.model is not None else config.model_name,
+            language=args.language if args.language is not None else config.language,
+            device=args.device if args.device is not None else config.device
         )
 
         print("Inicializando FFmpeg...")

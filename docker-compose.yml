@@ -1,0 +1,22 @@
+services:
+  transcriptor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: transcriptor
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./media:/media
+
+    working_dir: /app
+
+    stdin_open: true
+    tty: true
+
+    command: ["sleep", "infinity"]
