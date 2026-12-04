@@ -139,7 +139,7 @@ def main():
 
     try:
 
-        config = TranscriptionConfig()
+        config = TranscriptionConfig.from_env()
 
         config = replace(
             config,

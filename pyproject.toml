@@ -8,9 +8,8 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "openai-whisper>=20250625",
+    "faster-whisper>=1.2.1",
     "python-dotenv>=1.2.4",
-    "torch",
 ]
 
 [project.scripts]
@@ -23,9 +22,6 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "transcriptor"
 module-root = "src"
-
-[tool.uv.sources]
-torch = { index = "pytorch-cpu" }
 
 [[tool.uv.index]]
 name = "pytorch-cpu"

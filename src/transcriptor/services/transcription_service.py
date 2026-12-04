@@ -50,12 +50,15 @@ class TranscriptionService:
                 f"El archivo de salida ya existe: {output}"
             )
 
+        # Inicializar el modelo antes de procesar los bloques.
+        self.whisper_engine.load_model()
+
         output.parent.mkdir(
             parents=True,
             exist_ok=True
         )
 
-        self.config.temp_directory.mkdir(
+        self.config.temp_dir.mkdir(
             parents=True,
             exist_ok=True
         )
@@ -69,16 +72,16 @@ class TranscriptionService:
 
             with tempfile.TemporaryDirectory(
                 prefix="transcriptor_",
-                dir=self.config.temp_directory
-            ) as temp_directory:
+                dir=self.config.temp_dir
+            ) as temp_dir:
 
-                temp_directory = Path(temp_directory)
+                temp_dir = Path(temp_dir)
 
                 with self.exporter.open(temporary_output) as subtitle_file:
 
                     chunks = self.segmentation.iter_chunks(
                         source=source,
-                        temp_directory=temp_directory
+                        temp_dir=temp_dir
                     )
 
                     for chunk in chunks:

@@ -13,6 +13,7 @@ services:
 
     volumes:
       - ./media:/media
+      - ./src:/app/src
 
     working_dir: /app
 

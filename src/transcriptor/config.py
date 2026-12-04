@@ -1,43 +1,64 @@
 """Manages the transcriptions configurations"""
 import os
-
 from dataclasses import dataclass
+from pathlib import Path
+
 from dotenv import load_dotenv
-
-
-load_dotenv()
-
-
-def get_bool(name: str, default: bool) -> bool:
-    value = os.getenv(name)
-
-    if value is None:
-        return default
-
-    return value.lower() in ("true", "1", "yes", "on")
 
 
 @dataclass
 class TranscriptionConfig:
 
-    model_name: str = os.getenv("WHISPER_MODEL", "small")
-    language: str = os.getenv("WHISPER_LANGUAGE", "es")
+    model_name: str
+    language: str
 
-    device: str = os.getenv("WHISPER_DEVICE", "cpu")
-    fp16: bool = get_bool("WHISPER_FP16", False)
+    device: str
+    compute_type: str
+    cpu_threads: int
 
-    sample_rate: int = int(os.getenv("AUDIO_SAMPLE_RATE", "16000"))
-    channels: int = int(os.getenv("AUDIO_CHANNELS", "1"))
+    sample_rate: int
+    channels: int
 
-    min_chunk: int = int(os.getenv("CHUNK_MIN_DURATION", "30"))
-    target_chunk: int = int(os.getenv("CHUNK_TARGET_DURATION", "60"))
+    min_chunk_duration: int
+    target_chunk_duration: int
 
-    silence_threshold: int = int(os.getenv("SILENCE_THRESHOLD", "-35"))
-    silence_duration: float = float(os.getenv("SILENCE_DURATION", "0.7"))
+    silence_threshold_db: float
+    silence_min_duration: float
 
-    condition_on_previous_text: bool = get_bool(
-        "CONDITION_ON_PREVIOUS_TEXT",
-        False
-    )
+    condition_on_previous_text: bool
 
-    temp_dir: str = os.getenv("TEMP_DIR", "/tmp/transcriptor")
+    temp_dir: Path
+
+    @classmethod
+    def from_env(cls):
+
+        load_dotenv()
+
+        return cls(
+            model_name=os.environ["MODEL_NAME"],
+            language=os.environ["LANGUAGE"],
+
+            device=os.environ["DEVICE"],
+            compute_type=os.environ["COMPUTE_TYPE"],
+            cpu_threads=int(os.environ["CPU_THREADS"]),
+
+            sample_rate=int(os.environ["SAMPLE_RATE"]),
+            channels=int(os.environ["CHANNELS"]),
+
+            min_chunk_duration=int(os.environ["MIN_CHUNK"]),
+            target_chunk_duration=int(os.environ["TARGET_CHUNK"]),
+
+            silence_threshold_db=float(
+                os.environ["SILENCE_THRESHOLD_DB"]
+            ),
+            silence_min_duration=float(
+                os.environ["SILENCE_DURATION"]
+            ),
+
+            condition_on_previous_text=(
+                os.environ["CONDITION_ON_PREVIOUS_TEXT"].lower()
+                in ("true", "1", "yes")
+            ),
+
+            temp_dir=Path(os.environ["TEMP_DIR"])
+        )

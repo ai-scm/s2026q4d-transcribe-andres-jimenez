@@ -1,63 +1,60 @@
-from pathlib import Path
-from typing import Iterator
+from faster_whisper import WhisperModel
 
-import torch
-import whisper
-
-from transcriptor.config import TranscriptionConfig
 from transcriptor.models.subtitle_segment import SubtitleSegment
 
 
 class WhisperEngine:
 
-    def __init__(self, config: TranscriptionConfig):
+    def __init__(self, config):
 
         self.config = config
+        self.model = None
 
-        if config.device == "cuda":
+    def load_model(self):
+        if self.model is not None:
+            return
 
-            if not torch.cuda.is_available():
-
-                raise RuntimeError(
-                    "CUDA no está disponible. "
-                    "Comprueba PyTorch y la configuración de Docker."
-                )
-
-        self.model = whisper.load_model(
-            config.model_name,
-            device=config.device
+        print(
+            f"Cargando Faster-Whisper "
+            f"({self.config.model_name}) "
+            f"en {self.config.device.upper()}..."
         )
 
-    def transcribe(
-        self,
-        audio_path: Path
-    ) -> Iterator[SubtitleSegment]:
+        self.model = WhisperModel(
+            self.config.model_name,
+            device=self.config.device,
+            compute_type=self.config.compute_type,
+            cpu_threads=self.config.cpu_threads
+        )
 
-        result = self.model.transcribe(
+    def transcribe(self, audio_path):
+
+        if self.model is None:
+            raise RuntimeError(
+                "El modelo de transcripción no ha sido inicializado."
+            )
+
+        segments, info = self.model.transcribe(
             str(audio_path),
-
             language=self.config.language,
-
             task="transcribe",
-
-            fp16=self.config.fp16,
-
-            verbose=False,
-
+            beam_size=5,
             condition_on_previous_text=(
                 self.config.condition_on_previous_text
-            )
+            ),
+            vad_filter=False,
+            word_timestamps=False
         )
 
-        for segment in result["segments"]:
+        for segment in segments:
 
-            text = segment["text"].strip()
+            text = segment.text.strip()
 
             if not text:
                 continue
 
             yield SubtitleSegment(
-                start=float(segment["start"]),
-                end=float(segment["end"]),
+                start=segment.start,
+                end=segment.end,
                 text=text
             )

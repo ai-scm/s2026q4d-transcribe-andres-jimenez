@@ -76,7 +76,7 @@ class AudioSegmentationService:
     def iter_chunks(
         self,
         source: Path,
-        temp_directory: Path
+        temp_dir: Path
     ) -> Iterator[AudioChunk]:
 
         duration = self.ffmpeg.get_duration(source)
@@ -94,7 +94,7 @@ class AudioSegmentationService:
 
         for index, (start, end) in enumerate(intervals):
 
-            output = temp_directory / f"audio_{index:05d}.wav"
+            output = temp_dir / f"audio_{index:05d}.wav"
 
             self.ffmpeg.extract_audio(
                 source=source,
