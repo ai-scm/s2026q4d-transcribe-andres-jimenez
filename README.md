@@ -1,7 +1,38 @@
 # s2026q4d-transcribe-andres-jimenez
 This repo contains the assignment of Whisper transcription usage.
 
-## Instalación y uso
+## Ejecución con Docker
+
+No es necesario instalar Python, Whisper, FFmpeg ni las dependencias del proyecto en el sistema anfitrión. Únicamente se requiere tener Docker y Docker Compose instalados.
+
+1. Clonar el repositorio:
+
+   ```bash
+   git clone <URL_DEL_REPOSITORIO>
+   cd <DIRECTORIO_DEL_PROYECTO>
+   ```
+
+2. Crear el archivo `.env` con las variables de configuración del proyecto.
+
+3. Construir e iniciar el contenedor:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. Colocar los archivos de audio o video en el directorio `media`.
+
+5. Ejecutar la transcripción indicando el archivo de entrada:
+
+   ```bash
+   docker compose exec transcriptor transcribir /media/Audio_Corto.mp3
+   ```
+
+   Los formatos admitidos son MP3 y MP4. El resultado se genera en formato SubViewer (`.sub`) dentro del directorio `media`.
+
+**Nota:** La primera ejecución requiere conexión a Internet para descargar la imagen de Docker y el modelo de transcripción. Posteriormente, el modelo se reutiliza desde la caché local.
+
+## Instalación y uso local (opcional)
 
 El proyecto utiliza **uv** para la gestión de dependencias y **Docker** para facilitar su ejecución.
 
@@ -29,6 +60,8 @@ El proyecto utiliza **uv** para la gestión de dependencias y **Docker** para fa
    Este comando crea automáticamente un entorno virtual (`.venv`), instala las dependencias declaradas en `pyproject.toml` y utiliza `uv.lock` para mantener versiones consistentes.
 
 4. **Activar el entorno virtual (opcional):**
+
+    Este paso es opcional, pues si únicamente se ejecuta el contenedor (como se especificó, no hace falta )
 
    En Linux:
 
@@ -71,7 +104,7 @@ El proyecto utiliza **uv** para la gestión de dependencias y **Docker** para fa
 
 ## Justificación del modelo y backend seleccionado
 
-Se seleccionó **Faster-Whisper con el modelo Small**, utilizando CPU y el tipo de cómputo `int8`.
+Se seleccionó Faster-Whisper con el modelo Small, utilizando CPU y el tipo de cómputo `int8`.
 
 Faster-Whisper utiliza CTranslate2 como backend de inferencia, ofreciendo una ejecución optimizada y un menor consumo de recursos frente a la implementación original de Whisper basada en PyTorch.
 
