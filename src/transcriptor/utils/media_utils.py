@@ -1,0 +1,1 @@
+"""Validate file, extensions and routes"""

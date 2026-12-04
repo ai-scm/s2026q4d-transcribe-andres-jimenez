@@ -1,0 +1,1 @@
+"""Communicates with whisper and executes transcription"""
